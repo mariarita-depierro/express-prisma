@@ -1,0 +1,17 @@
+{
+  "name": "express-prisma",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "type": "module",
+  "scripts": {
+    "serve": "node --env-file=.env ./app.js",
+    "watch": "node --watch --env-file=.env ./app.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
