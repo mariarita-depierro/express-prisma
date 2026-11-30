@@ -20,4 +20,20 @@ model Book {
   price       Decimal  @db.Decimal(4, 2)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  // RELAZIONE
+  category    Category @relation(fields: [categoryId], references: [id])
+  categoryId  Int // foreign key
+}
+
+// Relazione 1 - N
+// Una categoria può essere assegnata a più libri
+// Un libro può avere una sola categoria
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique @db.VarChar(50)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  // RELAZIONE
+  books     Book[]
 }
