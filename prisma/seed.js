@@ -1,20 +1,13 @@
-import "dotenv/config";
-import { PrismaMariaDb } from "@prisma/adapter-mariadb";
-import { PrismaClient } from "../generated/prisma/index.js";
+import prisma from "../lib/prisma.js";
 
-// Definizione dell'adapter
-const adapter = new PrismaMariaDb(process.env.DATABASE_URL);
-
-// Definizione del client
-const prisma = new PrismaClient({
-  adapter: adapter,
-});
+const randomArrayIndex = (length) => Math.floor(Math.random() * length);
 
 // Dichiarazione funzione per il seed
 async function main() {
   console.log("Seeding started");
 
   // Rimozione dati precedenti
+  await prisma.book.deleteMany();
   await prisma.category.deleteMany();
 
   // Generazione categorie
@@ -29,6 +22,26 @@ async function main() {
   // Lettura di tutte le categorie
   const categories = await prisma.category.findMany();
   console.log(categories);
+
+  // Generazione dei books
+  // Preparazione dell'array books
+
+  const books = [];
+  for (let index = 0; index < 10; index++) {
+    books.push({
+      title: `Book ${index + 1}`,
+      author: `Lorem Ipsum`,
+      description: `Description for book ${index + 1}`,
+      price: 17.5,
+
+      categoryId: categories[randomArrayIndex(categories.length)].id,
+    });
+  }
+
+  // Invio query al DB per l'inserimento
+  await prisma.book.createMany({
+    data: books,
+  });
 }
 
 main()
