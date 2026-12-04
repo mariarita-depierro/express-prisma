@@ -1,5 +1,6 @@
 import express from "express";
 import booksRouter from "./routers/books.js";
+import errorsHandler from "./middlewares/errorsHandler.js";
 
 // Setup
 const app = express();
@@ -12,6 +13,8 @@ app.get("/", (req, res) => {
 
 // CRUD for books
 app.use("/books", booksRouter);
+
+app.use(errorsHandler);
 
 // Server Start
 app.listen(port, () =>
