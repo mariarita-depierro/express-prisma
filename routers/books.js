@@ -61,4 +61,25 @@ router.get("/:id", async (req, res) => {
   res.json(book);
 });
 
+// STORE - create a new resource
+router.post("/", async (req, res) => {
+  const { title, author, description, price, categoryId } = req.body;
+
+  // INSERT INTO
+  const newBook = await prisma.book.create({
+    data: {
+      title,
+      author,
+      description,
+      price,
+      categoryId,
+    },
+    select: {
+      id: true,
+    },
+  });
+
+  res.status(201).json(newBook);
+});
+
 export default router;
