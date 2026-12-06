@@ -7,8 +7,15 @@ const router = express.Router();
 
 // INDEX
 router.get("/", async (req, res) => {
-  // SELECT * FROM book LIMIT 3
-  const books = await prisma.book.findMany();
+  // SELECT id, title, price FROM book LIMIT 3
+  const books = await prisma.book.findMany({
+    select: {
+      id: true,
+      title: true,
+      price: true,
+    },
+    take: 3,
+  });
 
   res.json(books);
 });
