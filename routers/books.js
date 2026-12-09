@@ -95,6 +95,42 @@ router.post("/", async (req, res) => {
   res.status(201).json(newBook);
 });
 
+// ---------  UPDATE - modify of a specific resource ----------
+
+router.patch("/:id", async (req, res) => {
+  const id = Number(req.params.id);
+
+  const { title, author, description, price, categoryId } = req.body;
+
+  // Check that the category exists
+  if (categoryId !== undefined) {
+    const category = await prisma.category.findUnique({
+      where: {
+        id: categoryId,
+      },
+    });
+    if (!category) {
+      return res.status(400).json({
+        error: "Invalid category id",
+      });
+    }
+  }
+
+  const updatedBook = await prisma.book.update({
+    where: {
+      id,
+    },
+    data: {
+      title,
+      author,
+      description,
+      price,
+      categoryId,
+    },
+  });
+  res.json(updatedBook);
+});
+
 // -------- DESTROY - delete a specific resource -----
 router.delete("/:id", async (req, res) => {
   const id = Number(req.params.id);
