@@ -5,7 +5,7 @@ const router = express.Router();
 
 // BASE URL /books
 
-// INDEX - list of resources
+// ----- INDEX - list of resources ------------
 router.get("/", async (req, res) => {
   const limit = req.query.limit;
   console.log(limit, typeof limit);
@@ -23,7 +23,7 @@ router.get("/", async (req, res) => {
   res.json(books);
 });
 
-// SHOW - detail of a specific resource (id)
+// ------- SHOW - detail of a specific resource (id) --------
 router.get("/:id", async (req, res) => {
   const id = Number(req.params.id);
   console.log((id, typeof id));
@@ -61,9 +61,22 @@ router.get("/:id", async (req, res) => {
   res.json(book);
 });
 
-// STORE - create a new resource
+// --------- STORE - create a new resource ---------
 router.post("/", async (req, res) => {
   const { title, author, description, price, categoryId } = req.body;
+
+  // Check the existence category id
+  const category = await prisma.category.findUnique({
+    where: {
+      id: categoryId,
+    },
+  });
+
+  if (!category) {
+    return res.status(400).json({
+      error: "Category id not valid",
+    });
+  }
 
   // INSERT INTO
   const newBook = await prisma.book.create({
@@ -80,6 +93,40 @@ router.post("/", async (req, res) => {
   });
 
   res.status(201).json(newBook);
+});
+
+// -------- DESTROY - delete a specific resource -----
+router.delete("/:id", async (req, res) => {
+  const id = Number(req.params.id);
+
+  // Check format of id
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({
+      error: "Invalid book id",
+    });
+  }
+
+  // Check the existence of id
+  const book = await prisma.book.findUnique({
+    where: {
+      id,
+    },
+  });
+
+  if (!book) {
+    return res.status(404).json({
+      error: "Book not found",
+    });
+  }
+
+  // Database Query
+  await prisma.book.delete({
+    where: {
+      id,
+    },
+  });
+
+  res.sendStatus(204);
 });
 
 export default router;
